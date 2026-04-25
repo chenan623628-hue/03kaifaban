@@ -1,0 +1,130 @@
+menu "AI Talk Configuration"
+    config SMART_PANEL_WS_URL
+        string "SoulPop WS URL"
+        default "ws://192.168.10.60:8000/ws"
+        help
+            Server WebSocket URL, for example ws://192.168.1.10:8000/ws.
+
+    config SMART_PANEL_WS_ACCESS_TOKEN
+        string "SoulPop WS access token"
+        default ""
+        help
+            Optional bearer token sent in the Authorization header.
+
+    config SMART_PANEL_WS_DEVICE_ID
+        string "SoulPop WS device id override"
+        default ""
+        help
+            Optional fixed device_id sent in the WS hello payload.
+            Leave empty to auto-generate from STA MAC.
+
+    config SMART_PANEL_WS_DEVICE_ID_PREFIX
+        string "SoulPop WS device id prefix"
+        default "soulpop"
+        help
+            Prefix used when device_id override is empty.
+
+    config SMART_PANEL_WS_CLIENT_ID
+        string "SoulPop WS client id override"
+        default ""
+        help
+            Optional fixed client_id sent in the WS hello payload.
+            Leave empty to auto-generate from STA MAC.
+
+    config SMART_PANEL_WS_PROTOCOL_VERSION
+        string "SoulPop WS protocol version"
+        default "spws/1.0"
+        help
+            Protocol version sent in the WS hello payload and headers.
+
+    config SMART_PANEL_WS_KEEPALIVE_MS
+        int "SoulPop WS keepalive interval (ms)"
+        default 12000
+        range 2000 60000
+        help
+            Periodic ping interval while the websocket is connected.
+
+    config SMART_PANEL_WS_AUDIO_USE_OPUS
+        bool "Use Opus for SoulPop WS audio"
+        default n
+        help
+            Enable Opus uplink/downlink audio for the AI Talk WS pipeline.
+            Disable this option to keep PCM mode.
+
+    config SMART_PANEL_AI_TALK_SHOW_HINT
+        bool "Show AI Talk bottom hint"
+        default n
+        help
+            Show the bottom status/operation hint on the AI Talk page.
+            Keep this disabled for the customer-facing UI, and enable it only
+            when debugging interaction flow on-device.
+
+    config SMART_PANEL_API_BASE_URL
+        string "SoulPop API Base URL"
+        default "http://192.168.10.60:8000"
+        help
+            Base URL for HTTP API calls (device auth, etc.),
+            for example http://192.168.1.10:8000.
+
+    config SMART_PANEL_DEVICE_ID
+        string "SoulPop Device ID"
+        default ""
+        help
+            Fixed device ID for authentication.
+            Leave empty to use dynamically configured value.
+
+    config SMART_PANEL_DEVICE_SECRET
+        string "SoulPop Device Secret"
+        default ""
+        help
+            Device secret for authentication with the server.
+            Keep this secure!
+
+    config SMART_PANEL_WS_AUTH_MODE
+        int "WS Authentication Mode"
+        default 1
+        range 0 3
+        help
+            Authentication mode for WebSocket connection:
+            0 = None
+            1 = JWT in URL parameter (recommended)
+            2 = JWT in hello payload
+            3 = Access token in Authorization header
+
+    config SMART_PANEL_WS_USE_CHAT_TYPE
+        bool "Use 'chat' message type instead of 'text'"
+        default y
+        help
+            Send 'type: chat' with 'payload.message' instead of
+            'type: text' with 'payload.text' for chat messages.
+            Enable this for compatibility with SPWS/1.0 server.
+
+    config SMART_PANEL_WS_USE_STT_RESULT_TYPE
+        bool "Recognize 'stt.result' message type"
+        default y
+        help
+            Recognize 'type: stt.result' messages from server.
+            Enable this for compatibility with SPWS/1.0 server.
+
+    config SMART_PANEL_WS_USE_CHAT_CHUNK_TYPE
+        bool "Recognize 'chat.chunk' and 'chat.end' message types"
+        default y
+        help
+            Recognize 'type: chat.chunk' and 'type: chat.end' messages
+            from server for LLM responses.
+            Enable this for compatibility with SPWS/1.0 server.
+
+    config SMART_PANEL_WS_AUDIO_USE_JSON
+        bool "Send audio as JSON base64 instead of binary"
+        default y
+        help
+            Send audio frames as 'type: audio' JSON messages with
+            base64-encoded payload instead of binary frames.
+            Enable this for compatibility with SPWS/1.0 server.
+
+    config SMART_PANEL_TTS_ENABLED
+        bool "Enable TTS playback"
+        default n
+        help
+            Enable TTS audio playback. Disable for text-only mode.
+endmenu
