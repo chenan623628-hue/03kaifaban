@@ -31,7 +31,7 @@ extern "C" {
 #define SETTINGS_KEY_V6                     "settings_v6"
 #define SETTINGS_VERSION_V6                 6U
 
-#define APP_SETTINGS_JWT_REFRESH_THRESHOLD_SEC  7200
+#define APP_SETTINGS_JWT_REFRESH_THRESHOLD_SEC  1800
 
 typedef enum {
     APP_SETTINGS_V6_OK = 0,

@@ -365,7 +365,7 @@ spws_auth_error_t spws_auth_authenticate_with_credentials(
 
     if (status_code != 200) {
         SPWS_AUTH_LOGW(TAG, "auth failed with status %d", status_code);
-        SPWS_AUTH_LOGD(TAG, "response: %.*s", total_read > 200 ? 200 : total_read, response_buffer);
+        SPWS_AUTH_LOGD(TAG, "response: [masked - may contain sensitive data, length=%d]", total_read);
 
         if (status_code == 401 || status_code == 403) {
             out_response->error_code = SPWS_AUTH_ERR_INVALID_CREDENTIALS;
