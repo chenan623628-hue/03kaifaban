@@ -379,7 +379,7 @@ class SPWSIntegrationTester:
 
         # HTTP 服务器
         app = web.Application()
-        app.router.add_post('/api/device/auth', self._handle_auth_request)
+        app.router.add_post('/api/devices/auth', self._handle_auth_request)
 
         runner = web.AppRunner(app)
         await runner.setup()
@@ -424,7 +424,7 @@ class SPWSIntegrationTester:
         try:
             from aiohttp import ClientSession
 
-            url = f"http://127.0.0.1:{self.http_port}/api/device/auth"
+            url = f"http://127.0.0.1:{self.http_port}/api/devices/auth"
 
             request_body = {
                 "device_id": self.test_device_id,
@@ -489,7 +489,7 @@ class SPWSIntegrationTester:
         try:
             from aiohttp import ClientSession
 
-            url = f"http://127.0.0.1:{self.http_port}/api/device/auth"
+            url = f"http://127.0.0.1:{self.http_port}/api/devices/auth"
 
             # 使用错误的凭据
             request_body = {

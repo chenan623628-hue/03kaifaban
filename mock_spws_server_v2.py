@@ -234,7 +234,7 @@ class SPWSv2MockServer:
     async def handle_device_auth(self, request: web.Request) -> web.Response:
         """处理设备认证请求
         
-        POST /api/device/auth
+        POST /api/devices/auth
         Body: {"device_id": "...", "device_secret": "..."}
         
         Response: {"access_token": "JWT", "token_type": "bearer", "expires_in": 86400}
@@ -679,7 +679,7 @@ class SPWSv2MockServer:
         print(f"   ✅ 新格式: type='stt.result'")
         
         print(f"\n🔧 API 端点:")
-        print(f"   POST http://{self.host}:{self.http_port}/api/device/auth")
+        print(f"   POST http://{self.host}:{self.http_port}/api/devices/auth")
         print(f"   WS   ws://{self.host}:{self.ws_port}/ws?token=<JWT>")
         
         print("\n" + "=" * 70)
@@ -688,7 +688,7 @@ class SPWSv2MockServer:
         
         # HTTP 服务器
         app = web.Application()
-        app.router.add_post('/api/device/auth', self.handle_device_auth)
+        app.router.add_post('/api/devices/auth', self.handle_device_auth)
         
         runner = web.AppRunner(app)
         await runner.setup()

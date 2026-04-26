@@ -46,8 +46,8 @@ menu "AI Talk Configuration"
 
     config SMART_PANEL_WS_URL
         string "WebSocket URL (WebSocket 地址)"
-        default "wss://api.your-domain.com/ws" if SPWS_AUTH_FORCE_TLS_PRODUCTION
-        default "ws://192.168.10.60:8000/ws"
+        default "wss://api.your-domain.com/spws" if SPWS_AUTH_FORCE_TLS_PRODUCTION
+        default "ws://192.168.10.60:8000/spws"
         help
             Server WebSocket URL for SPWS protocol.
             MUST start with wss:// when SPWS_AUTH_FORCE_TLS_PRODUCTION is enabled.

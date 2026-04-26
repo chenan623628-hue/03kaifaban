@@ -59,6 +59,7 @@ app_ws_auth_mode_t app_settings_v6_get_auth_mode(void);
 bool app_settings_v6_has_device_credentials(void);
 bool app_settings_v6_has_jwt_token(void);
 bool app_settings_v6_is_jwt_valid(void);
+bool app_settings_v6_has_valid_jwt_token(void);
 bool app_settings_v6_should_refresh_jwt(void);
 int64_t app_settings_v6_get_jwt_remaining_seconds(void);
 

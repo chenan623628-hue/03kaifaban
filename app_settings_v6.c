@@ -261,6 +261,11 @@ bool app_settings_v6_is_jwt_valid(void)
     return true;
 }
 
+bool app_settings_v6_has_valid_jwt_token(void)
+{
+    return app_settings_v6_is_jwt_valid();
+}
+
 int64_t app_settings_v6_get_jwt_remaining_seconds(void)
 {
     if (!app_settings_v6_has_jwt_token()) {

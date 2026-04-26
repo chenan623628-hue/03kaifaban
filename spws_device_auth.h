@@ -10,12 +10,12 @@
 extern "C" {
 #endif
 
-#define SPWS_AUTH_API_PATH           "/api/device/auth"
+#define SPWS_AUTH_API_PATH           "/api/devices/auth"
 #define SPWS_AUTH_TIMEOUT_MS         15000
 #define SPWS_AUTH_RETRY_COUNT        3
 #define SPWS_AUTH_RETRY_DELAY_MS     1000
 
-#define SPWS_TOKEN_REFRESH_ADVANCE_SEC  7200
+#define SPWS_TOKEN_REFRESH_ADVANCE_SEC  1800
 #define SPWS_TOKEN_MIN_REMAINING_SEC    300
 
 typedef enum {
