@@ -1,130 +1,235 @@
 menu "AI Talk Configuration"
+
+    comment "=== 安全配置 ==="
+
+    config SPWS_AUTH_FORCE_TLS_PRODUCTION
+        bool "Force TLS in production mode (强制生产环境使用 TLS)"
+        default n
+        help
+            In production mode, enforce HTTPS/WSS and reject HTTP/WS connections.
+            This is a hard security requirement.
+            在生产环境中，强制使用 HTTPS/WSS，拒绝明文 HTTP/WS 连接。
+            这是安全硬性要求。
+
+    config SPWS_AUTH_VERIFY_SSL
+        bool "Verify SSL certificates (验证 SSL 证书)"
+        default y if SPWS_AUTH_FORCE_TLS_PRODUCTION
+        default n
+        help
+            Verify SSL server certificates when using HTTPS/WSS.
+            In production mode (FORCE_TLS), this is required and enabled by default.
+            使用 HTTPS/WSS 时验证 SSL 服务器证书。
+            在生产模式下（FORCE_TLS），这是必需的，默认启用。
+
+    config SPWS_AUTH_ALLOW_HTTP_DEBUG
+        bool "Allow HTTP/WS for debugging (允许调试使用明文)"
+        default y if !SPWS_AUTH_FORCE_TLS_PRODUCTION
+        default n
+        depends on !SPWS_AUTH_FORCE_TLS_PRODUCTION
+        help
+            Allow HTTP/WS connections for debugging purposes.
+            NOT allowed when SPWS_AUTH_FORCE_TLS_PRODUCTION is enabled.
+            允许调试使用 HTTP/WS 连接。
+            启用 SPWS_AUTH_FORCE_TLS_PRODUCTION 时不允许。
+
+    comment "=== 服务器地址配置 ==="
+
+    config SMART_PANEL_API_BASE_URL
+        string "API Base URL (API 基础地址)"
+        default "https://api.your-domain.com" if SPWS_AUTH_FORCE_TLS_PRODUCTION
+        default "http://192.168.10.60:8000"
+        help
+            Base URL for HTTP API calls (device auth, etc.).
+            MUST start with https:// when SPWS_AUTH_FORCE_TLS_PRODUCTION is enabled.
+            HTTP API 调用的基础地址（设备认证等）。
+            启用 SPWS_AUTH_FORCE_TLS_PRODUCTION 时必须以 https:// 开头。
+
     config SMART_PANEL_WS_URL
-        string "SoulPop WS URL"
+        string "WebSocket URL (WebSocket 地址)"
+        default "wss://api.your-domain.com/ws" if SPWS_AUTH_FORCE_TLS_PRODUCTION
         default "ws://192.168.10.60:8000/ws"
         help
-            Server WebSocket URL, for example ws://192.168.1.10:8000/ws.
+            Server WebSocket URL for SPWS protocol.
+            MUST start with wss:// when SPWS_AUTH_FORCE_TLS_PRODUCTION is enabled.
+            SPWS 协议的服务器 WebSocket URL。
+            启用 SPWS_AUTH_FORCE_TLS_PRODUCTION 时必须以 wss:// 开头。
 
-    config SMART_PANEL_WS_ACCESS_TOKEN
-        string "SoulPop WS access token"
+    comment "=== 设备认证配置 ==="
+
+    config SMART_PANEL_DEVICE_ID
+        string "Device ID (设备 ID)"
         default ""
         help
-            Optional bearer token sent in the Authorization header.
+            Fixed device ID for authentication.
+            Leave empty to use dynamically configured value.
+            认证用的固定设备 ID。
+            留空使用动态配置的值。
 
-    config SMART_PANEL_WS_DEVICE_ID
-        string "SoulPop WS device id override"
+    config SMART_PANEL_DEVICE_SECRET
+        string "Device Secret (设备密钥)"
         default ""
         help
-            Optional fixed device_id sent in the WS hello payload.
-            Leave empty to auto-generate from STA MAC.
+            Device secret for authentication with the server.
+            KEEP THIS SECURE! Do not commit to version control.
+            服务器认证用的设备密钥。
+            保持安全！不要提交到版本控制。
 
-    config SMART_PANEL_WS_DEVICE_ID_PREFIX
-        string "SoulPop WS device id prefix"
-        default "soulpop"
+    config SMART_PANEL_WS_AUTH_MODE
+        int "WS Authentication Mode (WebSocket 认证模式)"
+        default 1
+        range 0 3
         help
-            Prefix used when device_id override is empty.
+            Authentication mode for WebSocket connection:
+            0 = None (不推荐)
+            1 = JWT in URL parameter (推荐) - ws://url?token=xxx
+            2 = JWT in hello payload - 发送到 hello 消息的 auth.token 字段
+            3 = Access token in Authorization header (旧格式，不推荐)
 
-    config SMART_PANEL_WS_CLIENT_ID
-        string "SoulPop WS client id override"
-        default ""
+    config SPWS_JWT_REFRESH_THRESHOLD_SEC
+        int "JWT refresh threshold (seconds) (JWT 刷新阈值，秒)"
+        default 1800
+        range 300 7200
         help
-            Optional fixed client_id sent in the WS hello payload.
-            Leave empty to auto-generate from STA MAC.
+            Refresh JWT token when remaining time is less than this value.
+            Default: 1800 seconds (30 minutes) before expiration.
+            当剩余时间小于此值时刷新 JWT token。
+            默认：过期前 1800 秒（30 分钟）。
 
-    config SMART_PANEL_WS_PROTOCOL_VERSION
-        string "SoulPop WS protocol version"
-        default "spws/1.0"
+    config SPWS_TOKEN_MIN_REMAINING_SEC
+        int "Minimum token remaining time (seconds) (Token 最小剩余时间)"
+        default 300
+        range 60 3600
         help
-            Protocol version sent in the WS hello payload and headers.
+            Minimum required remaining time for a token to be considered valid.
+            If remaining time is less than this, consider the token as expired.
+            Default: 300 seconds (5 minutes).
+            Token 被视为有效的最小剩余时间。
+            如果剩余时间小于此值，视为已过期。
+            默认：300 秒（5 分钟）。
 
-    config SMART_PANEL_WS_KEEPALIVE_MS
-        int "SoulPop WS keepalive interval (ms)"
-        default 12000
-        range 2000 60000
+    comment "=== 协议配置 ==="
+
+    config SMART_PANEL_WS_USE_CHAT_TYPE
+        bool "Use 'chat' message type (使用 'chat' 消息类型)"
+        default y
         help
-            Periodic ping interval while the websocket is connected.
+            Send 'type: chat' with 'payload.message' instead of
+            'type: text' with 'payload.text' for chat messages.
+            This is required for compatibility with SPWS/1.0 server.
+            发送 'type: chat' + 'payload.message' 格式的聊天消息，
+            而不是旧的 'type: text' + 'payload.text' 格式。
+            这是与 SPWS/1.0 服务器兼容的必需配置。
+
+    config SMART_PANEL_WS_USE_STT_RESULT_TYPE
+        bool "Recognize 'stt.result' message type (识别 'stt.result' 消息类型)"
+        default y
+        help
+            Recognize 'type: stt.result' messages from server for STT results.
+            This is required for compatibility with SPWS/1.0 server.
+            识别服务器发送的 'type: stt.result' 消息作为 STT 结果。
+            这是与 SPWS/1.0 服务器兼容的必需配置。
+
+    config SMART_PANEL_WS_USE_CHAT_CHUNK_TYPE
+        bool "Recognize 'chat.chunk' and 'chat.end' message types (识别流式 LLM 消息类型)"
+        default y
+        help
+            Recognize 'type: chat.chunk' and 'type: chat.end' messages
+            from server for LLM responses.
+            This is required for compatibility with SPWS/1.0 server.
+            识别服务器发送的 'type: chat.chunk' 和 'type: chat.end' 消息作为 LLM 响应。
+            这是与 SPWS/1.0 服务器兼容的必需配置。
+
+    config SMART_PANEL_WS_AUDIO_USE_JSON
+        bool "Send audio as JSON base64 (发送 JSON base64 格式音频)"
+        default y
+        help
+            Send audio frames as 'type: audio' JSON messages with
+            base64-encoded payload instead of binary frames.
+            This is required for compatibility with SPWS/1.0 server.
+            发送 'type: audio' JSON 消息（base64 编码）格式的音频，
+            而不是二进制帧格式。
+            这是与 SPWS/1.0 服务器兼容的必需配置。
+
+    comment "=== 音频配置 ==="
 
     config SMART_PANEL_WS_AUDIO_USE_OPUS
-        bool "Use Opus for SoulPop WS audio"
+        bool "Use Opus codec for audio (使用 Opus 音频编码)"
         default n
         help
             Enable Opus uplink/downlink audio for the AI Talk WS pipeline.
             Disable this option to keep PCM mode.
+            启用 Opus 上下行音频编码。
+            禁用此选项保持 PCM 模式。
+
+    comment "=== UI 配置 ==="
 
     config SMART_PANEL_AI_TALK_SHOW_HINT
-        bool "Show AI Talk bottom hint"
+        bool "Show AI Talk bottom hint (显示 AI Talk 底部提示)"
         default n
         help
             Show the bottom status/operation hint on the AI Talk page.
             Keep this disabled for the customer-facing UI, and enable it only
             when debugging interaction flow on-device.
-
-    config SMART_PANEL_API_BASE_URL
-        string "SoulPop API Base URL"
-        default "http://192.168.10.60:8000"
-        help
-            Base URL for HTTP API calls (device auth, etc.),
-            for example http://192.168.1.10:8000.
-
-    config SMART_PANEL_DEVICE_ID
-        string "SoulPop Device ID"
-        default ""
-        help
-            Fixed device ID for authentication.
-            Leave empty to use dynamically configured value.
-
-    config SMART_PANEL_DEVICE_SECRET
-        string "SoulPop Device Secret"
-        default ""
-        help
-            Device secret for authentication with the server.
-            Keep this secure!
-
-    config SMART_PANEL_WS_AUTH_MODE
-        int "WS Authentication Mode"
-        default 1
-        range 0 3
-        help
-            Authentication mode for WebSocket connection:
-            0 = None
-            1 = JWT in URL parameter (recommended)
-            2 = JWT in hello payload
-            3 = Access token in Authorization header
-
-    config SMART_PANEL_WS_USE_CHAT_TYPE
-        bool "Use 'chat' message type instead of 'text'"
-        default y
-        help
-            Send 'type: chat' with 'payload.message' instead of
-            'type: text' with 'payload.text' for chat messages.
-            Enable this for compatibility with SPWS/1.0 server.
-
-    config SMART_PANEL_WS_USE_STT_RESULT_TYPE
-        bool "Recognize 'stt.result' message type"
-        default y
-        help
-            Recognize 'type: stt.result' messages from server.
-            Enable this for compatibility with SPWS/1.0 server.
-
-    config SMART_PANEL_WS_USE_CHAT_CHUNK_TYPE
-        bool "Recognize 'chat.chunk' and 'chat.end' message types"
-        default y
-        help
-            Recognize 'type: chat.chunk' and 'type: chat.end' messages
-            from server for LLM responses.
-            Enable this for compatibility with SPWS/1.0 server.
-
-    config SMART_PANEL_WS_AUDIO_USE_JSON
-        bool "Send audio as JSON base64 instead of binary"
-        default y
-        help
-            Send audio frames as 'type: audio' JSON messages with
-            base64-encoded payload instead of binary frames.
-            Enable this for compatibility with SPWS/1.0 server.
+            在 AI Talk 页面显示底部状态/操作提示。
+            面向客户的 UI 保持禁用，仅在调试设备交互流程时启用。
 
     config SMART_PANEL_TTS_ENABLED
-        bool "Enable TTS playback"
+        bool "Enable TTS playback (启用 TTS 播放)"
         default n
         help
             Enable TTS audio playback. Disable for text-only mode.
+            启用 TTS 音频播放。禁用为纯文本模式。
+
+    comment "=== 连接配置 ==="
+
+    config SMART_PANEL_WS_PROTOCOL_VERSION
+        string "WS protocol version (WebSocket 协议版本)"
+        default "spws/1.0"
+        help
+            Protocol version sent in the WS hello payload and headers.
+            WebSocket hello 消息和头中发送的协议版本。
+
+    config SMART_PANEL_WS_KEEPALIVE_MS
+        int "WS keepalive interval (ms) (WebSocket 心跳间隔)"
+        default 12000
+        range 2000 60000
+        help
+            Periodic ping interval while the websocket is connected.
+            WebSocket 连接后的定期心跳间隔。
+
+    comment "=== 设备 ID 配置（旧格式，已弃用）==="
+
+    config SMART_PANEL_WS_DEVICE_ID
+        string "WS device id override (WebSocket 设备 ID 覆盖，已弃用)"
+        default ""
+        help
+            DEPRECATED: Use SMART_PANEL_DEVICE_ID instead.
+            Optional fixed device_id sent in the WS hello payload.
+            Leave empty to auto-generate from STA MAC.
+            已弃用：请使用 SMART_PANEL_DEVICE_ID。
+
+    config SMART_PANEL_WS_DEVICE_ID_PREFIX
+        string "WS device id prefix (WebSocket 设备 ID 前缀，已弃用)"
+        default "soulpop"
+        help
+            DEPRECATED.
+            Prefix used when device_id override is empty.
+            已弃用。
+
+    config SMART_PANEL_WS_CLIENT_ID
+        string "WS client id override (WebSocket 客户端 ID 覆盖，已弃用)"
+        default ""
+        help
+            DEPRECATED.
+            Optional fixed client_id sent in the WS hello payload.
+            Leave empty to auto-generate from STA MAC.
+            已弃用。
+
+    config SMART_PANEL_WS_ACCESS_TOKEN
+        string "WS access token (WebSocket 访问令牌，已弃用)"
+        default ""
+        help
+            DEPRECATED: Use JWT authentication instead.
+            Optional bearer token sent in the Authorization header.
+            已弃用：请使用 JWT 认证。
 endmenu
