@@ -1,0 +1,13 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 环境变量密钥文件
+.env
+.env.local
+.env.*.local
+
+# 密钥/配置文件
+config.json
+secrets.yaml

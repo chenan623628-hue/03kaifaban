@@ -31,7 +31,11 @@ extern "C" {
 #define SETTINGS_KEY_V6                     "settings_v6"
 #define SETTINGS_VERSION_V6                 6U
 
+#ifdef CONFIG_SPWS_JWT_REFRESH_THRESHOLD_SEC
+#define APP_SETTINGS_JWT_REFRESH_THRESHOLD_SEC  CONFIG_SPWS_JWT_REFRESH_THRESHOLD_SEC
+#else
 #define APP_SETTINGS_JWT_REFRESH_THRESHOLD_SEC  1800
+#endif
 
 typedef enum {
     APP_SETTINGS_V6_OK = 0,
@@ -62,6 +66,7 @@ bool app_settings_v6_is_jwt_valid(void);
 bool app_settings_v6_has_valid_jwt_token(void);
 bool app_settings_v6_should_refresh_jwt(void);
 int64_t app_settings_v6_get_jwt_remaining_seconds(void);
+int64_t app_settings_v6_get_token_remaining_seconds(void);
 
 esp_err_t app_settings_v6_set_device_id(const char *device_id);
 esp_err_t app_settings_v6_set_device_secret(const char *device_secret);

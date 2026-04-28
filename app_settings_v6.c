@@ -66,7 +66,11 @@ static void s_load_defaults_v6(void)
 {
     memset(&s_settings_v6, 0, sizeof(s_settings_v6));
 
+#ifdef CONFIG_SMART_PANEL_WS_AUTH_MODE
+    s_settings_v6.auth_mode = CONFIG_SMART_PANEL_WS_AUTH_MODE;
+#else
     s_settings_v6.auth_mode = APP_WS_AUTH_MODE_QUERY_PARAM;
+#endif
     s_settings_v6.jwt_expires_at = 0;
     s_settings_v6.jwt_issued_at = 0;
 
@@ -280,6 +284,11 @@ int64_t app_settings_v6_get_jwt_remaining_seconds(void)
     int64_t remaining = s_settings_v6.jwt_expires_at - (int64_t)now;
 
     return remaining > 0 ? remaining : 0;
+}
+
+int64_t app_settings_v6_get_token_remaining_seconds(void)
+{
+    return app_settings_v6_get_jwt_remaining_seconds();
 }
 
 bool app_settings_v6_should_refresh_jwt(void)

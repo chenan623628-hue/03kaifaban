@@ -36,6 +36,7 @@ const char *spws_parse_error_to_string(spws_parse_error_t err)
 {
     switch (err) {
     case SPWS_PARSE_OK: return "ok";
+    case SPWS_PARSE_ERR_INVALID_ARG: return "invalid_arg";
     case SPWS_PARSE_ERR_INVALID_JSON: return "invalid_json";
     case SPWS_PARSE_ERR_MISSING_FIELD: return "missing_field";
     case SPWS_PARSE_ERR_INVALID_TYPE: return "invalid_type";
@@ -272,11 +273,7 @@ int spws_build_hello(
     }
 
     if (token != NULL && token[0] != '\0') {
-        cJSON *auth = cJSON_CreateObject();
-        if (auth != NULL) {
-            cJSON_AddStringToObject(auth, "token", token);
-            cJSON_AddItemToObject(payload, "auth", auth);
-        }
+        cJSON_AddStringToObject(payload, "token", token);
     }
 
     cJSON_AddItemToObject(root, "payload", payload);
@@ -382,16 +379,29 @@ int spws_build_audio(
     size_t i = 0;
 
     while (i < audio_len) {
+        size_t start_i = i;
+
         uint32_t octet_a = (i < audio_len) ? audio_data[i++] : 0;
         uint32_t octet_b = (i < audio_len) ? audio_data[i++] : 0;
         uint32_t octet_c = (i < audio_len) ? audio_data[i++] : 0;
 
         uint32_t triple = (octet_a << 16) | (octet_b << 8) | octet_c;
+        size_t bytes_in_group = audio_len - start_i;
 
         base64_data[output_idx++] = base64_chars[(triple >> 18) & 0x3F];
         base64_data[output_idx++] = base64_chars[(triple >> 12) & 0x3F];
-        base64_data[output_idx++] = (i <= audio_len + 1) ? base64_chars[(triple >> 6) & 0x3F] : '=';
-        base64_data[output_idx++] = (i <= audio_len) ? base64_chars[triple & 0x3F] : '=';
+
+        if (bytes_in_group >= 2) {
+            base64_data[output_idx++] = base64_chars[(triple >> 6) & 0x3F];
+        } else {
+            base64_data[output_idx++] = '=';
+        }
+
+        if (bytes_in_group >= 3) {
+            base64_data[output_idx++] = base64_chars[triple & 0x3F];
+        } else {
+            base64_data[output_idx++] = '=';
+        }
     }
     base64_data[output_idx] = '\0';
 

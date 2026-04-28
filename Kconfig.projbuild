@@ -76,14 +76,13 @@ menu "AI Talk Configuration"
 
     config SMART_PANEL_WS_AUTH_MODE
         int "WS Authentication Mode (WebSocket 认证模式)"
-        default 1
-        range 0 3
+        default 0
+        range 0 2
         help
             Authentication mode for WebSocket connection:
-            0 = None (不推荐)
-            1 = JWT in URL parameter (推荐) - ws://url?token=xxx
-            2 = JWT in hello payload - 发送到 hello 消息的 auth.token 字段
-            3 = Access token in Authorization header (旧格式，不推荐)
+            0 = JWT in URL query parameter (推荐) - ws://url?token=xxx
+            1 = JWT in hello payload - 发送到 hello 消息的 payload.token 字段
+            2 = Both (两者都用) - URL 参数 + hello payload
 
     config SPWS_JWT_REFRESH_THRESHOLD_SEC
         int "JWT refresh threshold (seconds) (JWT 刷新阈值，秒)"
